@@ -1,0 +1,1310 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI 코딩 도구, 속을 들여다보자</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+    <script>
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: "dark",
+        themeVariables: {
+          darkMode: true,
+          background: "#141414",
+          primaryColor: "#1e3a2f",
+          primaryTextColor: "#e8e8e8",
+          primaryBorderColor: "#6ee7b7",
+          lineColor: "#6ee7b7",
+          secondaryColor: "#1e1e1e",
+          tertiaryColor: "#141414",
+          noteBkgColor: "#1e3a2f",
+          noteTextColor: "#e8e8e8",
+          noteBorderColor: "#6ee7b7",
+          actorTextColor: "#e8e8e8",
+          actorBkg: "#1e1e1e",
+          actorBorder: "#6ee7b7",
+          signalColor: "#e8e8e8",
+          signalTextColor: "#e8e8e8",
+          sequenceNumberColor: "#0a0a0a",
+          fontFamily: "Noto Sans KR, sans-serif",
+          fontSize: "16px",
+        },
+        sequence: {
+          actorMargin: 80,
+          width: 180,
+          height: 50,
+          boxMargin: 10,
+          useMaxWidth: false,
+        },
+      });
+    </script>
+  </head>
+  <body>
+    <!-- Slide 01: 타이틀 -->
+    <div class="slide active full-center" id="slide-0">
+      <div class="slide-number">01</div>
+      <span class="tag tag-green">2026.03.31</span>
+      <h1>AI 코딩 도구, <span class="accent">속</span>을 들여다보자</h1>
+      <p class="subtitle">Context부터 MCP까지, 내부 동작 원리</p>
+      <div style="margin-top: 48px">
+        <p style="font-size: 18px">최준호</p>
+      </div>
+    </div>
+
+    <!-- Slide 02: 오늘 이야기할 것 -->
+    <div class="slide full-center" id="slide-1">
+      <div class="slide-number">02</div>
+      <h3 class="dim">오늘 이야기할 것</h3>
+      <h2 style="margin-bottom: 48px">
+        도구를 <span class="accent">잘</span> 쓰려면, 먼저
+        <span class="accent">구조</span>를 알아야 합니다
+      </h2>
+      <div class="flow">
+        <div class="flow-item">
+          <span class="accent bold">PART 1</span>&nbsp; Context 이해
+        </div>
+        <div class="flow-arrow">&rarr;</div>
+        <div class="flow-item">
+          <span class="accent bold">PART 2</span>&nbsp; 핵심 구성 요소
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 03: PART 1 섹션 표지 -->
+    <div class="slide full-center" id="slide-2">
+      <div class="slide-number">03</div>
+      <span class="tag tag-green">PART 1</span>
+      <h1 style="font-size: 52px">Context 이해</h1>
+      <p class="subtitle">AI는 어떻게 우리 대화를 "기억"하는가?</p>
+    </div>
+
+    <!-- Slide 04: Context란? -->
+    <div class="slide full-center" id="slide-3">
+      <div class="slide-number">04</div>
+      <div class="two-col">
+        <div>
+          <span class="num">1</span
+          ><span class="tag tag-green" style="vertical-align: middle"
+            >핵심 개념</span
+          >
+          <h2 style="margin-top: 24px; font-size: 36px">
+            Context = <span class="accent">시험 책상</span>
+          </h2>
+          <ul class="list">
+            <li>AI에게 Context는 "시험 볼 때 책상 위에 올려놓는 자료"와 같다</li>
+            <li>
+              책상 크기(Context Window)는
+              <span class="accent bold">정해져 있고</span>, 그 안에 있는 정보만
+              참고할 수 있다
+            </li>
+            <li>
+              책상 위에 없는 정보는 AI가
+              <span class="accent bold">알 수 없다</span>
+            </li>
+          </ul>
+        </div>
+        <div class="card card-accent">
+          <h4 class="accent">핵심</h4>
+          <p style="font-size: 24px; line-height: 1.8">
+            AI API는 <strong class="accent">기억이 없다.</strong>
+          </p>
+          <p style="font-size: 20px; line-height: 1.8; margin-top: 12px">
+            매 대화마다 이전 대화 전체를<br /><strong class="accent"
+              >다시 보낸다.</strong
+            >
+          </p>
+          <div
+            style="
+              margin-top: 24px;
+              padding-top: 20px;
+              border-top: 1px solid var(--border);
+            "
+          >
+            <p style="font-size: 15px">
+              채팅처럼 보이지만,<br />실제로는 매번 처음부터 다시 읽는 구조
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 05: 세션 시작 시 자동 로딩 -->
+    <div class="slide full-center" id="slide-4">
+      <div class="slide-number">05</div>
+      <h3 class="dim">세션 시작 시</h3>
+      <h2 style="margin-bottom: 32px">
+        한 마디도 안 했는데, 이미 <span class="accent">책상이 차 있다</span>
+      </h2>
+      <div class="three-col">
+        <div class="card">
+          <h4>System Prompt</h4>
+          <p>
+            행동 지침서.<br />도구 사용법, 보안 규칙,<br />응답 스타일 정의
+          </p>
+        </div>
+        <div class="card">
+          <h4>CLAUDE.md</h4>
+          <p>
+            사용자 커스텀 지침.<br />Global &rarr; Project &rarr; Local<br />3단계
+            계층 로딩
+          </p>
+        </div>
+        <div class="card card-accent">
+          <h4 class="accent">환경 + Git + Memory + Tools</h4>
+          <p>
+            OS, 브랜치, 이전 기억,<br />사용 가능한 도구 목록
+          </p>
+        </div>
+      </div>
+      <p
+        style="
+          margin-top: 40px;
+          font-size: 18px;
+          color: var(--accent);
+          text-align: center;
+        "
+      >
+        CLAUDE.md를 잘 쓰는 것이 중요한 이유 &mdash; 매 대화마다
+        <strong>자동으로 로딩</strong>되기 때문
+      </p>
+    </div>
+
+    <!-- Slide 06: 매 Turn마다 쌓이는 과정 -->
+    <div class="slide full-center" id="slide-5">
+      <div class="slide-number">06</div>
+      <h3 class="dim">매 대화(Turn)마다</h3>
+      <h2 style="margin-bottom: 24px">
+        자료가 <span class="accent">쌓여가는</span> 과정
+      </h2>
+      <div class="mermaid-wrap">
+        <pre class="mermaid">
+sequenceDiagram
+    participant U as 사용자
+    participant H as Harness
+    participant API as Claude API
+
+    Note over H: 초기 로딩 완료 — System Prompt + CLAUDE.md + ...
+
+    U->>H: 이 파일 읽어줘
+    H->>API: 초기 로딩 + User Message
+    API->>H: Tool Call — Read 파일
+    H->>API: + Tool Result 파일 내용
+    API->>H: 이 파일은 ...
+
+    U->>H: 버그 고쳐줘
+    H->>API: 초기 로딩 + Turn 1 전체 + User Message
+    API->>H: Tool Call — Edit
+    H->>API: + Tool Result
+    API->>H: 수정 완료
+
+    Note over H: Turn 1 + Turn 2 ... Context가 점점 커진다!
+        </pre>
+      </div>
+    </div>
+
+    <!-- Slide 07: Context 압축 -->
+    <div class="slide full-center" id="slide-6">
+      <div class="slide-number">07</div>
+      <h2 style="margin-bottom: 32px">
+        책상이 <span class="accent">꽉 찼을 때</span>
+      </h2>
+      <div class="before-after">
+        <div class="ba-card">
+          <h4>BEFORE</h4>
+          <div class="value" style="font-size: 28px; font-weight: 700">
+            Turn 1~N 원본
+          </div>
+          <div class="desc">
+            모든 대화와 Tool Result가<br />그대로 쌓임
+          </div>
+        </div>
+        <div class="arrow">&rarr;</div>
+        <div class="ba-card" style="border-color: rgba(110, 231, 183, 0.3)">
+          <h4>AFTER</h4>
+          <div
+            class="value accent"
+            style="font-size: 28px; font-weight: 700"
+          >
+            자동 압축
+          </div>
+          <div class="desc">
+            오래된 대화는 요약,<br />Tool Result 우선 정리.<br />System Prompt는
+            <span class="accent">항상 유지</span>
+          </div>
+        </div>
+      </div>
+      <div class="stat-row" style="margin-top: 40px">
+        <div class="stat">
+          <div class="number" style="font-size: 36px">&#x1F512;</div>
+          <div class="label">
+            System Prompt, CLAUDE.md<br /><span class="accent"
+              >절대 삭제 안 됨</span
+            >
+          </div>
+        </div>
+        <div class="stat">
+          <div class="number" style="font-size: 36px">&#x1F4E6;</div>
+          <div class="label">오래된 대화<br />요약으로 교체</div>
+        </div>
+        <div class="stat">
+          <div class="number" style="font-size: 36px">&#x1F5D1;&#xFE0F;</div>
+          <div class="label">Tool Result<br />우선 정리 대상</div>
+        </div>
+      </div>
+      <p
+        style="
+          margin-top: 32px;
+          font-size: 17px;
+          color: var(--text-dim);
+          text-align: center;
+          max-width: 700px;
+        "
+      >
+        긴 대화보다 <span class="accent bold">새 세션</span>을 시작하는 게 나을
+        때가 있다 &mdash; 압축 시 세부 맥락이 손실될 수 있기 때문
+      </p>
+    </div>
+
+    <!-- Slide 08: Context를 잘 쓰는 방법 -->
+    <div class="slide full-center" id="slide-7">
+      <div class="slide-number">08</div>
+      <div class="two-col">
+        <div>
+          <span class="num">2</span
+          ><span class="tag tag-blue" style="vertical-align: middle"
+            >실전 팁</span
+          >
+          <h2 style="margin-top: 24px; font-size: 36px">
+            Context를 <span class="accent">효율적으로</span> 쓰는 법
+          </h2>
+          <ul class="list">
+            <li>CLAUDE.md에 프로젝트 규칙을 명확하게 작성</li>
+            <li>한 세션에서 하나의 주제에 집중</li>
+            <li>긴 대화보다 새 세션 + Memory 활용</li>
+            <li>파일 경로, 목표, 제약을 한 번에 전달</li>
+          </ul>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom: 16px">
+            <p style="font-size: 15px; color: var(--red)">BAD</p>
+            <p style="font-size: 17px; margin-top: 8px">"이거 고쳐줘"</p>
+          </div>
+          <div class="card card-accent">
+            <p style="font-size: 15px; color: var(--accent)">GOOD</p>
+            <p style="font-size: 17px; margin-top: 8px">
+              "src/main/UserService.java의<br />findById 메서드에서 null 체크
+              누락된 부분 수정해줘.<br />기존 테스트도 같이 수정해줘."
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 09: PART 2 섹션 표지 -->
+    <div class="slide full-center" id="slide-8">
+      <div class="slide-number">09</div>
+      <span class="tag tag-blue">PART 2</span>
+      <h1 style="font-size: 52px">핵심 구성 요소</h1>
+      <p class="subtitle">각각 어떤 <strong>문제</strong>를 해결하기 위해 만들어졌는가?</p>
+    </div>
+
+    <!-- Slide 10: 근본적 한계 4가지 -->
+    <div class="slide full-center" id="slide-9">
+      <div class="slide-number">10</div>
+      <h2 style="margin-bottom: 40px">
+        AI(LLM)의 <span class="accent">근본적 한계</span> 4가지
+      </h2>
+      <div class="icon-row" style="max-width: 1100px">
+        <div class="icon-card">
+          <div class="emoji">&#x1F50C;</div>
+          <h5>외부 시스템 접근 불가</h5>
+          <p>&darr;</p>
+          <p><span class="accent bold">MCP</span></p>
+        </div>
+        <div class="icon-card">
+          <div class="emoji">&#x1F4E6;</div>
+          <h5>하나의 Context로 모든 작업</h5>
+          <p>&darr;</p>
+          <p><span class="purple bold">Sub-Agent</span></p>
+        </div>
+        <div class="icon-card">
+          <div class="emoji">&#x1F501;</div>
+          <h5>매번 같은 프롬프트 반복</h5>
+          <p>&darr;</p>
+          <p><span class="yellow bold">Skills</span></p>
+        </div>
+        <div class="icon-card">
+          <div class="emoji">&#x2699;&#xFE0F;</div>
+          <h5>수동 후속 작업 필요</h5>
+          <p>&darr;</p>
+          <p><span class="red bold">Hook</span></p>
+        </div>
+      </div>
+      <p style="margin-top: 40px; font-size: 18px; color: var(--text-dim)">
+        각 구성 요소는 LLM의 <span class="accent">구조적 한계</span>를 보완하기
+        위해 등장했다
+      </p>
+    </div>
+
+    <!-- Slide 11: MCP -->
+    <div class="slide full-center" id="slide-10">
+      <div class="slide-number">11</div>
+      <div class="two-col">
+        <div>
+          <span class="tag tag-blue">MCP</span>
+          <h2 style="margin-top: 16px; font-size: 36px">
+            외부 도구 <span class="accent">연결</span>
+          </h2>
+          <p style="margin-top: 16px; font-size: 18px">
+            <span class="red bold">문제</span>: AI는 격리된 환경에서 실행됨.
+            Jira, Slack, DB 등에 직접 접근할 수 없다.
+          </p>
+          <p style="margin-top: 16px; font-size: 18px">
+            <span class="accent bold">해결</span>: 표준 프로토콜(MCP)로 외부
+            도구를 연결. AI가 Tool을 "호출"하면 MCP 서버가 실행
+          </p>
+          <p style="margin-top: 16px; font-size: 18px">
+            <span class="blue bold">비유</span>: USB 포트 &mdash; 어떤 장치든
+            꽂으면 사용 가능한 <span class="accent">표준 인터페이스</span>
+          </p>
+        </div>
+        <div class="card card-accent">
+          <h4 class="accent">연결 가능한 도구들</h4>
+          <ul class="list" style="font-size: 18px">
+            <li>Jira &mdash; 이슈 조회/생성</li>
+            <li>Slack &mdash; 메시지 전송/검색</li>
+            <li>Gmail &mdash; 메일 검색/초안</li>
+            <li>Confluence &mdash; 문서 조회/생성</li>
+          </ul>
+          <div
+            style="
+              margin-top: 24px;
+              padding-top: 20px;
+              border-top: 1px solid var(--border);
+            "
+          >
+            <p style="font-size: 15px">
+              MCP 서버 하나 추가 =<br />AI 능력
+              <span class="accent">하나 추가</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 12: Sub-Agent -->
+    <div class="slide full-center" id="slide-11">
+      <div class="slide-number">12</div>
+      <div class="two-col">
+        <div>
+          <span class="tag tag-purple">Sub-Agent</span>
+          <h2 style="margin-top: 16px; font-size: 36px">
+            병렬 작업 <span class="accent">위임</span>
+          </h2>
+          <p style="margin-top: 16px; font-size: 18px">
+            <span class="red bold">문제</span>: 하나의 Context로 복잡한 작업을
+            하면 (1) Context가 빨리 참 (2) 작업 간 맥락 오염
+          </p>
+          <p style="margin-top: 16px; font-size: 18px">
+            <span class="accent bold">해결</span>: 독립 Context를 가진
+            Sub-Agent에 작업 위임, 결과만 받음
+          </p>
+          <p style="margin-top: 16px; font-size: 18px">
+            <span class="purple bold">비유</span>: 팀장 &harr; 팀원 &mdash;
+            팀장은 큰 그림, 팀원은 세부 작업 후 보고
+          </p>
+        </div>
+        <div class="mermaid-wrap" style="display: flex; align-items: center; justify-content: center;">
+          <pre class="mermaid">
+sequenceDiagram
+    participant M as Main Agent
+    participant S1 as Sub-Agent 1
+    participant S2 as Sub-Agent 2
+
+    M->>S1: 파일 탐색
+    M->>S2: 코드 분석
+    Note over M: 병렬 실행
+    S1-->>M: 결과 반환
+    S2-->>M: 결과 반환
+    M->>M: 종합하여 응답
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 13: Skills -->
+    <div class="slide full-center" id="slide-12">
+      <div class="slide-number">13</div>
+      <div class="two-col">
+        <div>
+          <span class="tag tag-yellow">Skills</span>
+          <h2 style="margin-top: 16px; font-size: 36px">
+            재사용 가능한 <span class="accent">명령</span>
+          </h2>
+          <p style="margin-top: 16px; font-size: 18px">
+            <span class="red bold">문제</span>: 매번 같은 작업을 할 때마다 긴
+            프롬프트를 다시 작성해야 한다
+          </p>
+          <p style="margin-top: 16px; font-size: 18px">
+            <span class="accent bold">해결</span>: 프롬프트 + 지시사항을 파일로
+            저장, /명령어 한 줄로 실행
+          </p>
+          <p style="margin-top: 16px; font-size: 18px">
+            <span class="yellow bold">비유</span>: 요리 레시피 &mdash; 매번
+            처음부터 고민하지 않고 레시피대로
+          </p>
+        </div>
+        <div class="code-block" style="margin-top: 0">
+          <span class="comment">// 1회차: 대화하면서 작업</span><br />
+          <span class="string"
+            >"daily 문서 만들어줘.<br />&nbsp;어제 미완료 항목
+            이월하고..."</span
+          ><br /><br />
+          <span class="comment">// 2회차: 스킬로 저장</span><br />
+          <span class="keyword">/vault:daily</span><br /><br />
+          <span class="comment">// 3회차~: 누구나 한 줄로</span><br />
+          <span class="keyword">/vault:daily</span>&nbsp;
+          <span class="accent">&larr; 이것만 치면 됨</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 14: Hook -->
+    <div class="slide full-center" id="slide-13">
+      <div class="slide-number">14</div>
+      <div class="two-col">
+        <div>
+          <span class="tag tag-red">Hook</span>
+          <h2 style="margin-top: 16px; font-size: 36px">
+            이벤트 기반 <span class="accent">자동화</span>
+          </h2>
+          <p style="margin-top: 16px; font-size: 18px">
+            <span class="red bold">문제</span>: 도구 실행 전/후에 항상 수동으로
+            lint, format, test를 해야 한다
+          </p>
+          <p style="margin-top: 16px; font-size: 18px">
+            <span class="accent bold">해결</span>: 이벤트(Tool 호출 전/후)에
+            반응하여 자동으로 shell 명령 실행
+          </p>
+          <p style="margin-top: 16px; font-size: 18px">
+            <span class="red bold">비유</span>: 자동문 센서 &mdash; 사람이
+            지나가면 자동으로 문이 열림
+          </p>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom: 16px">
+            <h4>PreToolUse</h4>
+            <p>
+              도구 실행 <span class="bold">전</span> 자동 실행<br />
+              <span class="dim">(예: 권한 체크, 위험 명령 차단)</span>
+            </p>
+          </div>
+          <div class="card card-accent">
+            <h4 class="accent">PostToolUse</h4>
+            <p>
+              도구 실행 <span class="accent bold">후</span> 자동 실행<br />
+              <span class="dim"
+                >(예: 파일 저장 후 자동 lint/format)</span
+              >
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 15: 마무리 -->
+    <div class="slide full-center" id="slide-14">
+      <div class="slide-number">15</div>
+      <div class="section-divider" style="margin: 0 auto 32px"></div>
+      <div class="quote">
+        도구의 <span class="bold">구조</span>를 이해하면,<br />
+        <span class="accent bold">같은 도구</span>로
+        <span class="accent bold">다른 결과</span>를 만들 수 있습니다
+      </div>
+      <div class="icon-row" style="max-width: 800px; margin-top: 24px">
+        <div class="icon-card">
+          <div class="emoji">&#x1F4D0;</div>
+          <h5>Context를 이해하고</h5>
+        </div>
+        <div class="icon-card">
+          <div class="emoji">&#x1F50C;</div>
+          <h5>MCP/Skills/Hook으로 확장하고</h5>
+        </div>
+        <div class="icon-card">
+          <div class="emoji">&#x1F9D1;&#x200D;&#x1F4BB;</div>
+          <h5>검수는 사람이</h5>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 16: Q&A + 참고 자료 -->
+    <div class="slide full-center" id="slide-15">
+      <div class="slide-number">16</div>
+      <h1 style="font-size: 56px">감사합니다</h1>
+      <p class="subtitle" style="margin-top: 16px">Q&A</p>
+      <div style="margin-top: 48px; text-align: left; max-width: 600px">
+        <h4 style="font-size: 16px; color: var(--accent); margin-bottom: 16px; letter-spacing: 1px">REFERENCES</h4>
+        <ul style="list-style: none; font-size: 15px; line-height: 2.4; font-family: 'JetBrains Mono', monospace">
+          <li><span class="accent">&rsaquo;</span> <span class="dim">Claude Code Docs</span> &mdash; code.claude.com/docs</li>
+          <li><span class="blue">&rsaquo;</span> <span class="dim">MCP Specification</span> &mdash; modelcontextprotocol.io</li>
+          <li><span class="yellow">&rsaquo;</span> <span class="dim">Anthropic API Docs</span> &mdash; docs.anthropic.com</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress" id="progress"></div>
+
+    <!-- Navigation Buttons -->
+    <button class="nav-btn nav-prev" id="prevBtn" onclick="navigate(-1)">
+      &larr;
+    </button>
+    <button class="nav-btn nav-next" id="nextBtn" onclick="navigate(1)">
+      &rarr;
+    </button>
+
+    <!-- Nav Hint -->
+    <div class="nav-hint">&larr; &rarr; keys or buttons to navigate</div>
+
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap");
+
+      :root {
+        --bg: #0a0a0a;
+        --surface: #141414;
+        --surface-2: #1e1e1e;
+        --border: #2a2a2a;
+        --text: #e8e8e8;
+        --text-dim: #888;
+        --accent: #6ee7b7;
+        --accent-dim: rgba(110, 231, 183, 0.15);
+        --red: #f87171;
+        --yellow: #fbbf24;
+        --blue: #60a5fa;
+        --purple: #a78bfa;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Noto Sans KR", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        overflow: hidden;
+        height: 100vh;
+      }
+
+      /* Slide System */
+      .slide {
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        padding: 60px 120px;
+        position: relative;
+        animation: fadeIn 0.4s ease;
+      }
+
+      .slide.active {
+        display: flex !important;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Typography */
+      .slide-number {
+        position: absolute;
+        top: 32px;
+        right: 48px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 14px;
+        color: var(--text-dim);
+      }
+
+      h1 {
+        font-size: 64px;
+        font-weight: 900;
+        line-height: 1.2;
+        letter-spacing: -2px;
+      }
+
+      h2 {
+        font-size: 44px;
+        font-weight: 700;
+        line-height: 1.3;
+        letter-spacing: -1px;
+        margin-bottom: 40px;
+      }
+
+      h3 {
+        font-size: 28px;
+        font-weight: 500;
+        color: var(--text-dim);
+        margin-bottom: 24px;
+      }
+
+      p {
+        font-size: 22px;
+        line-height: 1.7;
+        color: var(--text-dim);
+        max-width: 800px;
+      }
+
+      .accent {
+        color: var(--accent);
+      }
+      .red {
+        color: var(--red);
+      }
+      .yellow {
+        color: var(--yellow);
+      }
+      .blue {
+        color: var(--blue);
+      }
+      .purple {
+        color: var(--purple);
+      }
+      .dim {
+        color: var(--text-dim);
+      }
+      .bold {
+        font-weight: 700;
+      }
+
+      .tag {
+        display: inline-block;
+        padding: 4px 14px;
+        border-radius: 100px;
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 16px;
+        font-family: "JetBrains Mono", monospace;
+      }
+
+      .tag-green {
+        background: var(--accent-dim);
+        color: var(--accent);
+      }
+      .tag-blue {
+        background: rgba(96, 165, 250, 0.15);
+        color: var(--blue);
+      }
+      .tag-purple {
+        background: rgba(167, 139, 250, 0.15);
+        color: var(--purple);
+      }
+      .tag-red {
+        background: rgba(248, 113, 113, 0.15);
+        color: var(--red);
+      }
+      .tag-yellow {
+        background: rgba(251, 191, 36, 0.15);
+        color: var(--yellow);
+      }
+
+      /* Layout */
+      .full-center {
+        text-align: center;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .slide:not(.active) {
+        display: none !important;
+      }
+
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 60px;
+        width: 100%;
+        max-width: 1200px;
+        align-items: start;
+        text-align: left;
+      }
+
+      .three-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 32px;
+        width: 100%;
+        max-width: 1200px;
+      }
+
+      /* Cards */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 32px;
+      }
+
+      .card h4 {
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 16px;
+      }
+
+      .card p {
+        font-size: 17px;
+        line-height: 1.6;
+      }
+
+      .card-accent {
+        border-color: rgba(110, 231, 183, 0.3);
+        background: linear-gradient(
+          135deg,
+          var(--surface) 0%,
+          rgba(110, 231, 183, 0.05) 100%
+        );
+      }
+
+      /* Lists */
+      .list {
+        list-style: none;
+        font-size: 22px;
+        line-height: 2;
+      }
+
+      .list li::before {
+        content: "";
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        background: var(--accent);
+        border-radius: 50%;
+        margin-right: 16px;
+        vertical-align: middle;
+      }
+
+      /* Table */
+      .table-wrap {
+        width: 100%;
+        max-width: 1100px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 18px;
+      }
+
+      th {
+        text-align: left;
+        padding: 14px 20px;
+        font-weight: 700;
+        color: var(--accent);
+        border-bottom: 2px solid var(--border);
+        font-size: 16px;
+        letter-spacing: 0.5px;
+      }
+
+      td {
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--border);
+        color: var(--text-dim);
+        line-height: 1.5;
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+      td:first-child {
+        color: var(--text);
+        font-weight: 500;
+      }
+
+      /* Code */
+      .code-block {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 24px 32px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 20px;
+        line-height: 1.8;
+        color: var(--accent);
+        width: 100%;
+        max-width: 900px;
+        margin-top: 20px;
+        text-align: left;
+      }
+
+      .code-block .comment {
+        color: var(--text-dim);
+      }
+      .code-block .keyword {
+        color: var(--purple);
+      }
+      .code-block .string {
+        color: var(--yellow);
+      }
+
+      /* Before/After */
+      .before-after {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 32px;
+        align-items: center;
+        width: 100%;
+        max-width: 1100px;
+      }
+
+      .ba-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 40px;
+        text-align: center;
+      }
+
+      .ba-card h4 {
+        font-size: 16px;
+        font-weight: 500;
+        color: var(--text-dim);
+        margin-bottom: 16px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+      }
+
+      .ba-card .value {
+        font-size: 48px;
+        font-weight: 900;
+      }
+
+      .ba-card .desc {
+        font-size: 18px;
+        color: var(--text-dim);
+        margin-top: 12px;
+      }
+
+      .arrow {
+        font-size: 36px;
+        color: var(--accent);
+      }
+
+      /* Stat */
+      .stat-row {
+        display: flex;
+        gap: 48px;
+        margin-top: 32px;
+      }
+
+      .stat {
+        text-align: center;
+      }
+
+      .stat .number {
+        font-size: 56px;
+        font-weight: 900;
+        color: var(--accent);
+        font-family: "JetBrains Mono", monospace;
+      }
+
+      .stat .label {
+        font-size: 16px;
+        color: var(--text-dim);
+        margin-top: 8px;
+      }
+
+      /* Quote */
+      .quote {
+        font-size: 32px;
+        font-weight: 300;
+        line-height: 1.6;
+        max-width: 800px;
+        text-align: center;
+        position: relative;
+        padding: 0 48px 100px;
+      }
+
+      .quote::before {
+        content: "\201C";
+        font-size: 120px;
+        color: var(--accent);
+        position: absolute;
+        top: -40px;
+        left: -20px;
+        opacity: 0.3;
+        font-family: Georgia, serif;
+        line-height: 1;
+      }
+
+      .quote::after {
+        content: "\201D";
+        font-size: 120px;
+        color: var(--accent);
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        left: auto;
+        top: auto;
+        opacity: 0.3;
+        font-family: Georgia, serif;
+        line-height: 1;
+      }
+
+      /* Flow */
+      .flow {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: 24px;
+      }
+
+      .flow-item {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px 28px;
+        font-size: 18px;
+        font-weight: 500;
+      }
+
+      .flow-arrow {
+        color: var(--accent);
+        font-size: 24px;
+      }
+
+      /* Progress Bar */
+      .progress {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        height: 3px;
+        background: var(--accent);
+        transition: width 0.4s ease;
+        z-index: 100;
+      }
+
+      /* Navigation */
+      .nav-hint {
+        position: fixed;
+        bottom: 24px;
+        right: 48px;
+        font-size: 13px;
+        color: var(--text-dim);
+        opacity: 0.5;
+        font-family: "JetBrains Mono", monospace;
+      }
+
+      /* Bullet number */
+      .num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--accent-dim);
+        color: var(--accent);
+        font-weight: 700;
+        font-size: 16px;
+        margin-right: 16px;
+        flex-shrink: 0;
+        font-family: "JetBrains Mono", monospace;
+      }
+
+      /* Emoji icon */
+      .icon-row {
+        display: flex;
+        gap: 24px;
+        margin-top: 24px;
+      }
+
+      .icon-card {
+        flex: 1;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 28px;
+        text-align: center;
+      }
+
+      .icon-card .emoji {
+        font-size: 48px;
+        margin-bottom: 12px;
+      }
+
+      .icon-card h5 {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+
+      .icon-card p {
+        font-size: 15px;
+        color: var(--text-dim);
+        text-align: center;
+      }
+
+      /* Divider */
+      .section-divider {
+        width: 60px;
+        height: 4px;
+        background: var(--accent);
+        border-radius: 2px;
+        margin-bottom: 32px;
+      }
+
+      .subtitle {
+        font-size: 24px;
+        color: var(--text-dim);
+        margin-top: 16px;
+        font-weight: 300;
+      }
+
+      .nav-btn {
+        position: fixed;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-dim);
+        font-size: 20px;
+        cursor: pointer;
+        z-index: 200;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        opacity: 0.4;
+      }
+      .nav-btn:hover {
+        opacity: 1;
+        border-color: var(--accent);
+        color: var(--accent);
+        background: var(--accent-dim);
+      }
+      .nav-prev {
+        left: 20px;
+      }
+      .nav-next {
+        right: 20px;
+      }
+
+      /* Mermaid */
+      .mermaid-wrap {
+        width: 100%;
+        max-width: 1000px;
+        overflow-x: auto;
+      }
+
+      .mermaid-wrap .mermaid {
+        display: flex;
+        justify-content: center;
+      }
+
+      .mermaid-wrap .mermaid svg {
+        max-width: 100%;
+        height: auto;
+      }
+
+      /* PDF / Print */
+      @media print {
+        html {
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+
+        @page {
+          size: landscape;
+          margin: 0;
+        }
+
+        html,
+        body {
+          overflow: visible !important;
+          height: auto !important;
+          background: #0a0a0a !important;
+          color: #e8e8e8 !important;
+        }
+
+        .slide {
+          animation: none !important;
+          opacity: 1 !important;
+          transform: none !important;
+        }
+
+        .slide:not(.active) {
+          display: flex !important;
+        }
+
+        .slide {
+          position: relative;
+          display: flex !important;
+          height: auto;
+          min-height: 100vh;
+          page-break-after: always;
+          break-after: page;
+          padding: 48px 80px;
+          color: #e8e8e8 !important;
+          -webkit-text-fill-color: #e8e8e8;
+        }
+
+        #slide-15 {
+          page-break-after: auto;
+          break-after: auto;
+        }
+
+        h1,
+        h2 {
+          color: #e8e8e8 !important;
+          -webkit-text-fill-color: #e8e8e8;
+        }
+
+        h3 {
+          color: #888 !important;
+          -webkit-text-fill-color: #888;
+        }
+
+        p {
+          color: #888 !important;
+          -webkit-text-fill-color: #888;
+        }
+
+        .accent {
+          color: #6ee7b7 !important;
+          -webkit-text-fill-color: #6ee7b7;
+        }
+
+        .dim {
+          color: #888 !important;
+          -webkit-text-fill-color: #888;
+        }
+
+        .red {
+          color: #f87171 !important;
+          -webkit-text-fill-color: #f87171;
+        }
+
+        .yellow {
+          color: #fbbf24 !important;
+          -webkit-text-fill-color: #fbbf24;
+        }
+
+        .blue {
+          color: #60a5fa !important;
+          -webkit-text-fill-color: #60a5fa;
+        }
+
+        .purple {
+          color: #a78bfa !important;
+          -webkit-text-fill-color: #a78bfa;
+        }
+
+        .slide-number {
+          color: #888 !important;
+          -webkit-text-fill-color: #888;
+        }
+
+        .subtitle {
+          color: #888 !important;
+          -webkit-text-fill-color: #888;
+        }
+
+        .progress,
+        .nav-btn,
+        .nav-hint {
+          display: none !important;
+        }
+      }
+    </style>
+
+    <script>
+      let current = 0;
+      const slides = document.querySelectorAll(".slide");
+      const total = slides.length;
+      const progress = document.getElementById("progress");
+
+      function showSlide(n) {
+        slides[current].classList.remove("active");
+        current = (n + total) % total;
+        slides[current].classList.add("active");
+        slides[current].style.animation = "none";
+        slides[current].offsetHeight;
+        slides[current].style.animation = "";
+        progress.style.width = ((current + 1) / total) * 100 + "%";
+
+        // Render mermaid diagrams when slide becomes active
+        renderMermaid(slides[current]);
+      }
+
+      function navigate(dir) {
+        showSlide(current + dir);
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === " ") {
+          e.preventDefault();
+          navigate(1);
+        }
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          navigate(-1);
+        }
+        if (e.key === "Home") {
+          e.preventDefault();
+          showSlide(0);
+        }
+        if (e.key === "End") {
+          e.preventDefault();
+          showSlide(total - 1);
+        }
+      });
+
+      // Touch support
+      let touchStartX = 0;
+      document.addEventListener("touchstart", (e) => {
+        touchStartX = e.touches[0].clientX;
+      });
+      document.addEventListener("touchend", (e) => {
+        const diff = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(diff) > 50) {
+          if (diff < 0) navigate(1);
+          else navigate(-1);
+        }
+      });
+
+      progress.style.width = (1 / total) * 100 + "%";
+
+      // Mermaid rendering
+      async function renderMermaid(slide) {
+        const els = slide.querySelectorAll(".mermaid:not([data-processed])");
+        for (const el of els) {
+          const id = "mermaid-" + Math.random().toString(36).substr(2, 9);
+          const { svg } = await mermaid.render(id, el.textContent.trim());
+          el.innerHTML = svg;
+          el.setAttribute("data-processed", "true");
+        }
+      }
+
+      // Render mermaid on initial slide
+      document.addEventListener("DOMContentLoaded", () => {
+        renderMermaid(slides[0]);
+      });
+    </script>
+  </body>
+</html>
